@@ -8,6 +8,8 @@ namespace OCA\MdExport\AppInfo;
 require_once __DIR__ . '/../../vendor/autoload.php';
 
 use OCA\MdExport\Listener\LoadExportListener;
+use OCA\MdExport\Settings\Personal;
+use OCA\MdExport\Settings\PersonalSection;
 use OCA\Files\Event\LoadAdditionalScriptsEvent;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
@@ -27,6 +29,9 @@ class Application extends App implements IBootstrap {
             LoadAdditionalScriptsEvent::class,
             LoadExportListener::class,
         );
+
+        $context->registerSettings(Personal::class);
+        $context->registerSettingsSection(PersonalSection::class, 'personal');
     }
 
     public function boot(IBootContext $context): void {
