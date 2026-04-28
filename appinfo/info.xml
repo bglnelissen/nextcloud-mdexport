@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<info xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
+    <id>mdexport</id>
+    <name>Markdown Export</name>
+    <summary>Export Markdown files to PDF or DOCX with custom CSS themes</summary>
+    <description><![CDATA[
+Export your Markdown files to PDF or DOCX directly from the Files app.
+
+Features:
+- PDF export via mPDF (pure PHP, no server dependencies)
+- DOCX export via PhpWord
+- 5 built-in CSS themes (minimal, academic, modern, print, dark)
+- Upload your own CSS theme via app settings
+- Syntax highlighting in code blocks
+
+Note: DOCX export supports headings, fonts and basic styling.
+Complex layouts (multi-column, custom margins) render better as PDF.
+    ]]></description>
+    <version>0.1.0</version>
+    <licence>agpl</licence>
+    <author mail="b.g.l.nelissen@pm.me">Bas Nelissen</author>
+    <namespace>MdExport</namespace>
+    <category>files</category>
+    <bugs>https://github.com/bglnelissen/nextcloud-mdexport/issues</bugs>
+    <repository>https://github.com/bglnelissen/nextcloud-mdexport</repository>
+    <dependencies>
+        <php min-version="8.2" max-version="8.5"/>
+        <nextcloud min-version="33" max-version="33"/>
+    </dependencies>
+</info>

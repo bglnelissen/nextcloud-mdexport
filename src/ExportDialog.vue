@@ -1,0 +1,115 @@
+<template>
+    <NcDialog :name="dialogTitle"
+              size="normal"
+              :open="open"
+              @update:open="$emit('update:open', $event)">
+        <template #default>
+            <div class="mdexport-form">
+                <div class="mdexport-row">
+                    <label>{{ t('mdexport', 'Theme') }}</label>
+                    <NcSelect v-model="selectedTheme"
+                              :options="themeOptions"
+                              :placeholder="t('mdexport', 'Select theme…')" />
+                </div>
+
+                <div class="mdexport-row">
+                    <label>{{ t('mdexport', 'Save to folder') }}</label>
+                    <NcTextField v-model="outputPath"
+                                 :placeholder="t('mdexport', '/Exports')" />
+                </div>
+
+                <p v-if="format === 'docx'" class="mdexport-hint">
+                    {{ t('mdexport', 'PDF offers better style support than DOCX.') }}
+                </p>
+
+                <p v-if="error" class="mdexport-error">{{ error }}</p>
+                <p v-if="successPath" class="mdexport-success">
+                    {{ t('mdexport', 'Saved to {path}', { path: successPath }) }}
+                </p>
+            </div>
+        </template>
+
+        <template #actions>
+            <NcButton type="primary"
+                      :disabled="exporting || !selectedTheme"
+                      @click="doExport">
+                {{ exporting ? t('mdexport', 'Exporting…') : t('mdexport', 'Export') }}
+            </NcButton>
+        </template>
+    </NcDialog>
+</template>
+
+<script setup lang="ts">
+import { ref, computed, onMounted } from 'vue'
+import { NcDialog, NcButton, NcSelect, NcTextField } from '@nextcloud/vue'
+import { translate as t } from '@nextcloud/l10n'
+import { generateUrl } from '@nextcloud/router'
+import axios from '@nextcloud/axios'
+
+const props = defineProps<{
+    open: boolean
+    fileId: number
+    format: 'pdf' | 'docx'
+}>()
+
+defineEmits<{ (e: 'update:open', value: boolean): void }>()
+
+const dialogTitle = computed(() =>
+    props.format === 'pdf'
+        ? t('mdexport', 'Export as PDF')
+        : t('mdexport', 'Export as DOCX'),
+)
+
+const themeOptions = ref<{ value: string; label: string }[]>([])
+const selectedTheme = ref('')
+const outputPath = ref('/Exports')
+const exporting = ref(false)
+const error = ref('')
+const successPath = ref('')
+
+onMounted(async () => {
+    try {
+        const resp = await axios.get(generateUrl('/apps/mdexport/api/v1/themes'))
+        themeOptions.value = resp.data.ocs.data.map((t: { id: string; label: string }) => ({
+            value: t.id,
+            label: t.label,
+        }))
+        if (themeOptions.value.length > 0) {
+            selectedTheme.value = themeOptions.value[0].value
+        }
+    } catch {
+        error.value = t('mdexport', 'Could not load themes.')
+    }
+})
+
+async function doExport() {
+    error.value = ''
+    successPath.value = ''
+    exporting.value = true
+
+    try {
+        // Resolve file ID from path via PROPFIND — use fileId from NC Files API
+        // The path prop is the user-relative path; we need the numeric file ID.
+        // We pass path directly; the backend resolves it via IRootFolder.
+        const resp = await axios.post(generateUrl('/apps/mdexport/api/v1/export'), {
+            fileId: props.fileId,
+            format: props.format,
+            themeId: selectedTheme.value,
+            outputPath: outputPath.value,
+        })
+        successPath.value = resp.data.ocs.data.outputPath
+    } catch (e: unknown) {
+        error.value = t('mdexport', 'Export failed.')
+    } finally {
+        exporting.value = false
+    }
+}
+</script>
+
+<style scoped>
+.mdexport-form { display: flex; flex-direction: column; gap: 1rem; padding: 0.5rem 0; }
+.mdexport-row { display: flex; flex-direction: column; gap: 0.3rem; }
+.mdexport-hint { font-size: 0.85em; color: var(--color-text-maxcontrast); margin: 0; }
+.mdexport-error { color: var(--color-error); margin: 0; }
+.mdexport-success { color: var(--color-success); margin: 0; }
+</style>

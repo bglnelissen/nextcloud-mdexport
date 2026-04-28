@@ -1,0 +1,9 @@
+body { font-family: Arial, sans-serif; font-size: 11pt; line-height: 1.5; color: #000; margin: 0; padding: 1.5em; }
+h1,h2,h3,h4 { page-break-after: avoid; }
+pre, blockquote, table { page-break-inside: avoid; }
+h1 { font-size: 16pt; border-bottom: 1px solid #000; padding-bottom: 0.2em; }
+h2 { font-size: 13pt; }
+a { color: #000; text-decoration: underline; }
+a[href]::after { content: " (" attr(href) ")"; font-size: 9pt; color: #555; }
+code { font-family: "Courier New", monospace; font-size: 9.5pt; }
+pre { border: 1px solid #ccc; padding: 0.8em; background: #fafafa; }
