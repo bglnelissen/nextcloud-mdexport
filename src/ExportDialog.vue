@@ -46,7 +46,10 @@
 import { ref, computed, onMounted } from 'vue'
 import { NcDialog, NcButton, NcSelect, NcTextField } from '@nextcloud/vue'
 import { translate as t } from '@nextcloud/l10n'
-import { generateUrl } from '@nextcloud/router'
+import { generateUrl, generateRemoteUrl } from '@nextcloud/router'
+import { getCurrentUser } from '@nextcloud/auth'
+import { emit } from '@nextcloud/event-bus'
+import { File as NcFile } from '@nextcloud/files'
 import axios from '@nextcloud/axios'
 
 const props = defineProps<{
@@ -87,6 +90,28 @@ onMounted(async () => {
     }
 })
 
+// Notify the Files app of the created/updated file so it appears without page reload.
+// This is the official NC 33 mechanism via @nextcloud/event-bus.
+function notifyFilesApp(outputPath: string, updated: boolean) {
+    try {
+        const user = getCurrentUser()?.uid
+        if (!user) return
+
+        const davBase = generateRemoteUrl('dav') + '/files/' + user
+        const source = davBase + outputPath
+        const root = '/files/' + user
+
+        const mime = outputPath.endsWith('.pdf') ? 'application/pdf'
+            : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+
+        const node = new NcFile({ source, root, mime })
+
+        emit(updated ? 'files:node:updated' : 'files:node:created', node)
+    } catch (e) {
+        // Non-critical: file was saved, notification is best-effort
+    }
+}
+
 async function doExport() {
     error.value = ''
     successPath.value = ''
@@ -104,6 +129,7 @@ async function doExport() {
         })
         successPath.value = resp.data.outputPath
         overwritten.value = resp.data.overwritten === true
+        notifyFilesApp(resp.data.outputPath, resp.data.overwritten === true)
     } catch (e: unknown) {
         const response = (e as { response?: { data?: { error?: string }; statusText?: string } })?.response
         const msg = response?.data?.error || response?.statusText || String(e)
