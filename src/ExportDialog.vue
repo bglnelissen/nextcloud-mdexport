@@ -25,6 +25,7 @@
                 <p v-if="error" class="mdexport-error">{{ error }}</p>
                 <p v-if="successPath" class="mdexport-success">
                     {{ t('mdexport', 'Saved to {path}', { path: successPath }) }}
+                    <span v-if="overwritten"> — {{ t('mdexport', 'existing file overwritten') }}</span>
                 </p>
             </div>
         </template>
@@ -49,6 +50,7 @@ import axios from '@nextcloud/axios'
 const props = defineProps<{
     open: boolean
     fileId: number
+    folder: string
     format: 'pdf' | 'docx'
 }>()
 
@@ -62,15 +64,16 @@ const dialogTitle = computed(() =>
 
 const themeOptions = ref<{ value: string; label: string }[]>([])
 const selectedTheme = ref('')
-const outputPath = ref('/Exports')
+const outputPath = ref(props.folder)
 const exporting = ref(false)
 const error = ref('')
 const successPath = ref('')
+const overwritten = ref(false)
 
 onMounted(async () => {
     try {
         const resp = await axios.get(generateUrl('/apps/mdexport/api/v1/themes'))
-        themeOptions.value = resp.data.ocs.data.map((t: { id: string; label: string }) => ({
+        themeOptions.value = resp.data.map((t: { id: string; label: string }) => ({
             value: t.id,
             label: t.label,
         }))
@@ -97,7 +100,8 @@ async function doExport() {
             themeId: selectedTheme.value,
             outputPath: outputPath.value,
         })
-        successPath.value = resp.data.ocs.data.outputPath
+        successPath.value = resp.data.outputPath
+        overwritten.value = resp.data.overwritten === true
     } catch (e: unknown) {
         error.value = t('mdexport', 'Export failed.')
     } finally {

@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace OCA\MdExport\AppInfo;
 
+// Load Composer dependencies (league/commonmark, mpdf, phpword, etc.)
+require_once __DIR__ . '/../../vendor/autoload.php';
+
 use OCA\MdExport\Listener\LoadExportListener;
 use OCA\Files\Event\LoadAdditionalScriptsEvent;
 use OCP\AppFramework\App;

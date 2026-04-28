@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace OCA\MdExport\Controller;
 
 use OCA\MdExport\Service\ThemeRepository;
+use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
-use OCP\AppFramework\Http\DataResponse;
-use OCP\AppFramework\OCSController;
+use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 
-class ThemeController extends OCSController {
+class ThemeController extends Controller {
 
     public function __construct(
         string $appName,
@@ -22,23 +22,22 @@ class ThemeController extends OCSController {
     }
 
     #[NoAdminRequired]
-    public function list(): DataResponse {
-        return new DataResponse($this->themeRepository->listThemes());
+    public function list(): JSONResponse {
+        return new JSONResponse($this->themeRepository->listThemes());
     }
 
     #[NoAdminRequired]
-    public function upload(string $name, string $css): DataResponse {
+    public function upload(string $name, string $css): JSONResponse {
         if (empty($name) || empty($css)) {
-            return new DataResponse(['error' => 'Name and CSS are required'], Http::STATUS_BAD_REQUEST);
+            return new JSONResponse(['error' => 'Name and CSS are required'], Http::STATUS_BAD_REQUEST);
         }
-
         $this->themeRepository->saveCustomTheme($name, $css);
-        return new DataResponse(['id' => 'custom:' . $name]);
+        return new JSONResponse(['id' => 'custom:' . $name]);
     }
 
     #[NoAdminRequired]
-    public function delete(string $name): DataResponse {
+    public function delete(string $name): JSONResponse {
         $this->themeRepository->deleteCustomTheme($name);
-        return new DataResponse([]);
+        return new JSONResponse([]);
     }
 }

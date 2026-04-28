@@ -9,13 +9,21 @@ const PDF_ICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
   <path fill="currentColor" d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"/>
 </svg>`
 
-function openDialog(fileId: number, format: 'pdf' | 'docx') {
+// Returns the parent folder path of a file (e.g. /Notes/doc.md → /Notes)
+function sourceFolder(path: string): string {
+    const parts = path.split('/')
+    parts.pop()
+    return parts.join('/') || '/'
+}
+
+function openDialog(fileId: number, folder: string, format: 'pdf' | 'docx') {
     const container = document.createElement('div')
     document.body.appendChild(container)
 
     const app = createApp(ExportDialog, {
         open: true,
         fileId,
+        folder,
         format,
         'onUpdate:open': (value: boolean) => {
             if (!value) {
@@ -38,7 +46,7 @@ registerFileAction({
     },
 
     async exec(context: ActionContextSingle) {
-        openDialog(context.nodes[0].fileid as number, 'pdf')
+        openDialog(context.nodes[0].fileid as number, sourceFolder(context.nodes[0].path), 'pdf')
         return null
     },
 })
@@ -54,7 +62,7 @@ registerFileAction({
     },
 
     async exec(context: ActionContextSingle) {
-        openDialog(context.nodes[0].fileid as number, 'docx')
+        openDialog(context.nodes[0].fileid as number, sourceFolder(context.nodes[0].path), 'docx')
         return null
     },
 })
