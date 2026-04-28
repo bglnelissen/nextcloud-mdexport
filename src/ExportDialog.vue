@@ -9,6 +9,8 @@
                     <label>{{ t('mdexport', 'Theme') }}</label>
                     <NcSelect v-model="selectedTheme"
                               :options="themeOptions"
+                              :reduce="(opt: { value: string; label: string }) => opt.value"
+                              label="label"
                               :placeholder="t('mdexport', 'Select theme…')" />
                 </div>
 
@@ -63,7 +65,7 @@ const dialogTitle = computed(() =>
 )
 
 const themeOptions = ref<{ value: string; label: string }[]>([])
-const selectedTheme = ref('')
+const selectedTheme = ref('minimal') // fallback default zodat knop altijd clickbaar is
 const outputPath = ref(props.folder)
 const exporting = ref(false)
 const error = ref('')
@@ -103,7 +105,9 @@ async function doExport() {
         successPath.value = resp.data.outputPath
         overwritten.value = resp.data.overwritten === true
     } catch (e: unknown) {
-        error.value = t('mdexport', 'Export failed.')
+        const response = (e as { response?: { data?: { error?: string }; statusText?: string } })?.response
+        const msg = response?.data?.error || response?.statusText || String(e)
+        error.value = t('mdexport', 'Export failed: {msg}', { msg })
     } finally {
         exporting.value = false
     }

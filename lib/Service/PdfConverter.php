@@ -14,6 +14,11 @@ class PdfConverter {
      * Convert an HTML string to a PDF binary string.
      */
     public function convert(string $html): string {
+        $tmpDir = sys_get_temp_dir() . '/mpdf';
+        if (!is_dir($tmpDir)) {
+            mkdir($tmpDir, 0755, true);
+        }
+
         $mpdf = new Mpdf([
             'mode'          => 'utf-8',
             'format'        => 'A4',
@@ -21,8 +26,7 @@ class PdfConverter {
             'margin_bottom' => 20,
             'margin_left'   => 20,
             'margin_right'  => 20,
-            // Write temp files to NC's data dir temp space
-            'tempDir'       => sys_get_temp_dir() . '/mpdf',
+            'tempDir'       => $tmpDir,
         ]);
 
         $mpdf->WriteHTML($html);
